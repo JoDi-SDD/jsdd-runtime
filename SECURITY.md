@@ -16,4 +16,4 @@ Nothing is released yet: only `main` gets fixes.
 
 ## Your own deployment
 
-The tokens live only in Secret Manager; never put them in `config/runtime.yaml`, Terraform variables, or a commit. If one leaks, revoke it at its issuer first, then add a new secret version and pin it (README, "The webhook secret and the CRM's webhook", shows the steps for the webhook secret).
+The tokens live only in Secret Manager; never put them in `config/runtime.yaml`, Terraform variables, or a commit. If one leaks, revoke it at its issuer first, then add a new secret version and pin it ([docs/operating.md](docs/operating.md#secrets) shows the steps).

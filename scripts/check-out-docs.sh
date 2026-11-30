@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Spec 011 T3: the README documents what a run leaves and how to free a spec, and DEC-24 names
+# Spec 011 T3: the operating guide documents what a run leaves and how to free a spec, and DEC-24 names
 # the command.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 fail() { echo "FAIL: $*" >&2; exit 1; }
-readme="$(cat README.md)"
+doc="$(cat docs/operating.md)"
 for want in "scripts/free-spec.sh" "--yes" "| done |" "| parked |" "| failed" "| budget" "bot.name" "id-<ID>"; do
-  grep -qF -- "$want" <<<"$readme" || fail "README.md lacks '$want'"
+  grep -qF -- "$want" <<<"$doc" || fail "docs/operating.md lacks '$want'"
 done
 grep -E '^\| DEC-24 \|' docs/decisions.md | grep -qF 'scripts/free-spec.sh' || fail "DEC-24 does not name scripts/free-spec.sh"
 # Spec 013: the command takes only the spec's ID; the repository comes from config/runtime.yaml.

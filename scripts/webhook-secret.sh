@@ -3,7 +3,7 @@
 # hex, with no trailing newline, as version 1 of github-webhook-secret. Created outside Terraform so
 # the value never reaches its state. Never prints the value.
 #
-# Refuses to run if the secret exists. To rotate instead (README, "The receiver"):
+# Refuses to run if the secret exists. To rotate instead (docs/operating.md, "The receiver"):
 #   openssl rand -hex 32 | tr -d '\n' | gcloud secrets versions add github-webhook-secret --data-file=-
 # then pin the new version in infra/receiver.tf, apply, and run scripts/github-webhook.sh.
 set -euo pipefail

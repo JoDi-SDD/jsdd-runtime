@@ -510,7 +510,7 @@ def test_target_local_file_is_complete_and_holds_the_crm():
     assert "adoptium" in v["toolchain.apt_sources.0.uri"]
 
 
-# --- README (spec 013 AC-6, spec 014) --------------------------------------------------------
+# --- Docs (spec 013 AC-6, spec 014) --------------------------------------------------------
 
 def test_config_docs_script_passes():
     r = subprocess.run(["bash", str(ROOT / "scripts" / "check-config-docs.sh")], capture_output=True, text=True, cwd=ROOT)

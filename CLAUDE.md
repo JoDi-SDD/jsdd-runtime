@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for Claude Code in this repository. [README.md](README.md) is the operator manual (local runs, deploys, checks); read the section you need there rather than guessing commands.
+Guidance for Claude Code in this repository. [docs/operating.md](docs/operating.md) is the operator manual (configuration, local runs, deploys, checks); read the section you need there rather than guessing commands. [README.md](README.md) is the short front page, and [CONTRIBUTING.md](CONTRIBUTING.md) covers building and testing.
 
 ## What this is
 
@@ -42,7 +42,7 @@ Terraform: use `scripts/tf.sh <args>` (runs in `infra/` with a gcloud access tok
 - **Commit messages** start with the spec and task ID: `[012] T16 Deploy the clipping receiver`.
 - **Specs are living:** if the code needs to differ from the spec or plan, update those first.
 - **Tests prove acceptance criteria;** write the test first for a task, and a task is done only when its check passes.
-- **Keep docs in step.** Behavior or operator-facing changes go into `README.md`; some `check-*-docs.sh` scripts check that the README says what it should.
+- **Keep docs in step.** Behavior or operator-facing changes go into `docs/operating.md`; the `check-*-docs.sh` scripts check that it says what it should. Keep `README.md` short: it links to the guide instead of repeating it.
 - **Happy path first;** anything extra goes to `BACKLOG.md`.
 - **Kit requests** (P2): open a **Kit request** issue in `JoDi-SDD/JoDi-SDD`, one per need, as its CONTRIBUTING.md "Requests from dependents" describes. State what is needed and why, never which kit release it goes in. That repository is public, so describe the need without naming this runtime or its private details. The spec or `BACKLOG.md` item it blocks links the issue, and the `JSDD_VERSION` bump that picks it up names the release that closed it.
 
