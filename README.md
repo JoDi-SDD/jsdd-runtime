@@ -9,23 +9,10 @@ A cloud runtime for [JoDi-SDD](https://github.com/JoDi-SDD/JoDi-SDD), the spec-d
 
 The kit can take a spec you wrote and approved through plan, implement, and verify with nobody at the keyboard. That still needs a machine: a laptop left open, with a session someone has to start. jsdd-runtime is that machine, in the cloud. You push a spec, and a pull request comes back for you to review.
 
-```
-GitHub push ──webhook──► receiver ──┐
-                     (sleeps when    ├──► starts one run, if none is going
-6-hourly sweep ─────────  idle)  ───┘
-
-┌────────────────────── one run ────────────────────┐
-│  entrypoint: clone, credentials, logs             │
-│       │                                           │
-│       ▼                                           │
-│  jsdd auto run (kit) ──► claude -p "/jsdd:auto"   │
-│   picks from the kit's      edits the checkout    │
-│   queue, records the        (jsdd plugin loaded)  │
-│   result, exits with            │                 │
-│   the outcome                   ▼                 │
-│                     commits / branch / PR ──► remote
-└───────────────────────────────────────────────────┘
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/flow-dark.svg">
+  <img src=".github/assets/flow-light.svg" alt="A GitHub push or a sweep every 6 hours calls the receiver, which starts one run unless one is going. The run clones the repository, the kit's runner picks the next spec, a Claude session builds it, and a pull request comes back for you to review and merge." width="100%">
+</picture>
 
 > **Early, and built for one deployment.** It runs today on Google Cloud against a sample repository. You can point it at your own project and repository, but nothing is released or packaged, a deployment from scratch has not been replayed end to end, and names and settings may still change. Feedback and issues are welcome.
 
