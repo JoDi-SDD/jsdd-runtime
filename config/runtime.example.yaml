@@ -1,6 +1,6 @@
 # Template for config/runtime.yaml (spec 013, DEC-48). Copy it there and fill in every key
 # that is not commented out: none has a default, and a tool stops by name when one is missing. No secrets go in this
-# file; the tokens live in Secret Manager (README, "Secrets").
+# file; the tokens live in Secret Manager (docs/operating.md, "Secrets").
 gcp:
   # The GCP project the runtime runs in. One runtime per project: resource names are fixed.
   project: my-gcp-project
