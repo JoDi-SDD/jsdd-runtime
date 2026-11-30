@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Stub GitHub CLI for the entrypoint tests (spec 006): the runner's doctor runs
+# `gh auth status` in autopilot, which needs the network and a real token.
+# Every call is logged to /fixtures/gh-calls (spec 010: the stop test expects no `pr create`).
+echo "$*" >>/fixtures/gh-calls 2>/dev/null || true
+case "${1:-} ${2:-}" in
+  "auth status") echo "github.com: logged in (stub)" ;;
+esac
+exit 0

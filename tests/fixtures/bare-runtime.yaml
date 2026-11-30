@@ -1,0 +1,21 @@
+# tests/fixtures/other-runtime.yaml without the target's optional sections (spec 014): no
+# toolchain, no test database, no build command. A test keeps the two files equal otherwise.
+gcp:
+  project: other-proj
+  billing_account: 111111-222222-333333
+  region: us-central1
+  state_bucket: other-proj-state
+repo:
+  name: other-owner/other-repo
+  branch: trunk
+run:
+  model: other-model-1
+  max_budget_usd: 7.5
+  max_turns: 77
+bot:
+  name: other-bot
+  email: other-bot@example.invalid
+cost:
+  currency: USD
+  budget_amount: 30
+  spend_cap_amount: 25

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# A stand-in for gcloud, gh, terraform, curl, git, docker, openssl and sleep (spec 013 tests).
+# Linked under each tool's name. Logs "<tool> <args>" and the TF_VAR_* / TF_INPUT environment
+# to $STUB_CLI_LOG, prints minimal canned output, and never reaches the network.
+tool="$(basename "$0")"
+{
+  printf '%s' "$tool"; printf ' %s' "$@"; printf '\n'
+  env | grep -E '^(TF_VAR_|TF_INPUT=)' | sed 's/^/  env /'
+} >>"${STUB_CLI_LOG:?}"
+cat >/dev/null 2>&1 <&0 &   # drain stdin without blocking
+# STUB_FAIL: a glob of "<tool> <args>" calls that fail, to steer a script down a branch.
+if [ -n "${STUB_FAIL:-}" ]; then
+  # shellcheck disable=SC2254
+  case "$tool $*" in $STUB_FAIL) exit 1 ;; esac
+fi
+# STUB_REPLIES: lines of "<glob><TAB><file>"; the first glob matching the call prints that file.
+if [ -n "${STUB_REPLIES:-}" ]; then
+  while IFS="$(printf '\t')" read -r glob file; do
+    [ -n "$glob" ] || continue
+    # shellcheck disable=SC2254
+    case "$tool $*" in $glob) cat "$file"; exit 0 ;; esac
+  done <<EOF_REPLIES
+$STUB_REPLIES
+EOF_REPLIES
+fi
+case "$tool $*" in
+  "gcloud projects describe"*) echo 123456789 ;;
+  "gcloud auth"*) echo stub-access-token ;;
+  "git rev-parse"*) echo 0123456789ab ;;
+  "git status"*|"sleep"*) ;;
+  "curl"*) echo '{}' ;;
+  "gcloud"*|"gh"*) echo '[]' ;;
+esac
+exit 0

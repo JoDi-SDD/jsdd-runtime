@@ -1,0 +1,11 @@
+# Cloud Build config for the run image (spec 008, DEC-43). Submitted by scripts/cloud-build.sh
+# with image/ as the build context; _IMAGE is the full Artifact Registry tag.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "${_IMAGE}", "."]
+    env: ["DOCKER_BUILDKIT=1"]   # the Dockerfile uses COPY --chmod, which needs BuildKit
+images:
+  - "${_IMAGE}"
+options:
+  logging: CLOUD_LOGGING_ONLY   # the build SA writes logs to Cloud Logging, no logs bucket
+timeout: 3600s

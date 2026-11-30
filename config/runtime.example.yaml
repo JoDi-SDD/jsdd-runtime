@@ -1,0 +1,79 @@
+# Template for config/runtime.yaml (spec 013, DEC-48). Copy it there and fill in every key
+# that is not commented out: none has a default, and a tool stops by name when one is missing. No secrets go in this
+# file; the tokens live in Secret Manager (README, "Secrets").
+gcp:
+  # The GCP project the runtime runs in. One runtime per project: resource names are fixed.
+  project: my-gcp-project
+  # The billing account the project is billed to (XXXXXX-XXXXXX-XXXXXX).
+  billing_account: 000000-000000-000000
+  # The region for everything regional: the job, the receiver, the registry, the buckets.
+  region: us-central1
+  # The Terraform state bucket, without gs://. scripts/bootstrap-state.sh creates it.
+  state_bucket: my-gcp-project-tfstate
+repo:
+  # The target repository on GitHub, as owner/name. The run clones https://github.com/<name>.git.
+  name: my-org/my-repo
+  # The branch runs clone, and whose pushes start a run.
+  branch: main
+run:
+  # The Claude model every run uses; change it on purpose (DEC-33).
+  model: claude-sonnet-5-5
+  # Spend cap per run, in US dollars of Claude usage (DEC-20).
+  max_budget_usd: 5
+  # Turn cap per run (DEC-20).
+  max_turns: 500
+bot:
+  # The git author and committer of the run's commits (DEC-17).
+  name: my-runtime-bot
+  # The bot's email; a GitHub noreply address works.
+  email: my-runtime-bot@users.noreply.github.com
+cost:
+  # The billing account's currency (EUR, USD, ...): the Budget API rejects any other.
+  currency: EUR
+  # The monthly budget for the project, alerting at 50%, 90% and 100% (DEC-05).
+  budget_amount: 20
+  # The monthly Cloud Run spend cap, below the budget; once passed, Cloud Run pauses (DEC-42).
+  spend_cap_amount: 18
+
+# --- Optional: the target's toolchain, test database, and build command (spec 014, DEC-49) ---
+# The three sections below are off. Left like this, the image carries no target toolchain, the
+# job runs no database, and there is no build probe. To turn one on, remove the leading "#"
+# from its lines and fill in every key of it: a section that is present must be complete, and
+# well formed (lists stay lists, the port is a whole number).
+
+# What the target's build needs in the run image: apt packages, and the apt sources they come
+# from when Debian's own don't carry them (apt_sources may be left out).
+#toolchain:
+#  apt_sources:
+#    # Names the keyring and list files: lowercase letters, digits and "-".
+#    - name: adoptium
+#      # Where the source's signing key is downloaded from when the image is built.
+#      gpg_url: https://packages.adoptium.net/artifactory/api/gpg/key/public
+#      # The three parts of the apt line: deb <uri> <suite> <components>.
+#      uri: https://packages.adoptium.net/artifactory/deb
+#      suite: bookworm
+#      components: main
+#  # The packages to install, one per entry.
+#  packages:
+#    - temurin-25-jdk
+
+# One test database, started next to every run and gone when it ends (DEC-40). Its image must
+# take POSTGRES_DB, POSTGRES_USER and POSTGRES_PASSWORD, as PostgreSQL's does.
+#database:
+#  # The container image.
+#  image: postgres:18-alpine
+#  # The port the database listens on; the run starts once it accepts connections there.
+#  port: 5432
+#  # The database, user and password the sidecar creates. The password is a throwaway value,
+#  # not a secret: the database lives for one execution and is reachable only inside it.
+#  name: mydb
+#  user: mydb
+#  password: mydb
+#  # Optional: settings the run container gets, names and values exactly as written.
+#  env:
+#    DB_URL: jdbc:postgresql://localhost:5432/mydb
+
+# The command that builds and tests the target, for measuring it on the job's machine size
+# with scripts/run-probes.sh build.
+#probe:
+#  build_command: make test

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Stub runner for the exit-mapping and section tests (specs 008, 010). It lives apart from
+# tests/stub/, which is on every runner test's PATH.
+#   jsdd auto run …   prints a JSON document and exits with $STUB_JSDD_EXIT;
+#                     with STUB_JSDD_SILENT=1 it prints nothing
+#   jsdd claims       prints "(no claims)"; STUB_JSDD_CLAIMS=fail exits 1, =hang sleeps 30 s
+if [ "${1:-}" = claims ]; then
+  case ${STUB_JSDD_CLAIMS:-ok} in
+    fail) echo "stub claims failure" >&2; exit 1 ;;
+    hang) sleep 30 ;;
+  esac
+  echo "  (no claims)"
+  exit 0
+fi
+[ "${STUB_JSDD_SILENT:-0}" = 1 ] || echo "{\"stub\": true, \"exit\": ${STUB_JSDD_EXIT:-0}}"
+exit "${STUB_JSDD_EXIT:-0}"

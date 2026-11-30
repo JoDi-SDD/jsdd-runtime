@@ -1,0 +1,11 @@
+# Only a toolchain, and a real one (spec 014, AC-1): the image tests build it to prove that a
+# configured package and its source end up in the image. Nothing else reads this file.
+toolchain:
+  apt_sources:
+    - name: adoptium
+      gpg_url: https://packages.adoptium.net/artifactory/api/gpg/key/public
+      uri: https://packages.adoptium.net/artifactory/deb
+      suite: bookworm
+      components: main
+  packages:
+    - temurin-25-jdk

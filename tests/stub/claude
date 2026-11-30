@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Stub Claude Code for the entrypoint tests (spec 006). The runner calls it as
+# `claude -p /jsdd:auto <ID> --session-id … --output-format stream-json --verbose <flags>`.
+# It records what it was called with and where, then acts out STUB_MODE:
+#   ok     print a minimal stream-json result event, exit 0
+#   fail   exit 1
+#   sleep  sleep until killed (stop-signal test)
+#   work-sleep  commit work on a run branch, then sleep until killed (spec 010: stop path)
+#   work-done / work-park / work-budget / work-fail  commit work on a run branch, then act out
+#          one outcome (spec 011): mark the spec done and record a suite pass; park it at task.manual_check; spend the
+#          kit's wall-time budget (backdate the run claim); or exit 1
+#   noisy  print stream lines, a stderr line, and an event line, all with both token values
+#          (spec 010: sections and masking), then a result event; exit $STUB_EXIT (default 0)
+out=/fixtures
+printf '%s\n' "$@" >"$out/claude-args.tmp" && mv "$out/claude-args.tmp" "$out/claude-args"
+{
+  echo "pwd=$(pwd)"
+  # From the working directory the runner started the session in: the clone.
+  echo "work_head=$(git rev-parse HEAD)"
+  echo "work_branch=$(git rev-parse --abbrev-ref HEAD)"
+  echo "user.name=$(git config user.name)"
+  echo "user.email=$(git config user.email)"
+  echo "SDD_PROFILE=${SDD_PROFILE:-}"
+  echo "parent=$(ps -o args= -p "$PPID")"
+  # Lengths only, never the values: a token with a trailing newline shows up as one longer.
+  echo "gh_token_len=${#GH_TOKEN}"
+  echo "claude_token_len=${#CLAUDE_CODE_OAUTH_TOKEN}"
+} >"$out/claude-env"
+case ${STUB_MODE:-ok} in
+  ok) echo '{"type":"result","subtype":"success","is_error":false,"total_cost_usd":0,"num_turns":1,"result":"stub"}' ;;
+  fail) exit 1 ;;
+  sleep) sleep 300 ;;
+  work-sleep)
+    git checkout -q -b autopilot/001-notes
+    echo "work before the stop" >stub-work.txt
+    git add stub-work.txt
+    git commit -q -m "[001] T1 Stub work"
+    git rev-parse HEAD >"$out/stub-commit"
+    touch "$out/stub-sleeping"
+    sleep 300 ;;
+  work-done|work-park|work-budget|work-fail)
+    git checkout -q -b autopilot/001-notes
+    echo "work of the run" >stub-work.txt
+    git add stub-work.txt
+    git commit -q -m "[001] T1 Stub work"
+    git rev-parse HEAD >"$out/stub-commit"
+    case $STUB_MODE in
+      work-fail) exit 1 ;;
+      work-done)
+        sed -i 's/^status: .*/status: done/' specs/001-notes/spec.md
+        git commit -q -am "[001] Close"
+        # jsdd 0.8.0: a done feature needs a fresh suite pass, or the runner records it as failed.
+        jsdd suite 001 >/dev/null
+        git add -A specs && git commit -q -m "[001] Suite pass" ;;
+      work-park)
+        jsdd run start 001 >/dev/null
+        jsdd park 001 task.manual_check "stub: a person checks" >/dev/null
+        git add -A specs && git commit -q -m "[001] Park" ;;
+      work-budget)
+        jsdd run start 001 >/dev/null
+        owner="$(git rev-parse --git-common-dir)/sdd-claims/run-001/owner"
+        sed -i "s/^since=.*/since=$(( $(date +%s) - 5 * 3600 ))/" "$owner" ;;
+    esac
+    echo '{"type":"result","subtype":"success","is_error":false,"total_cost_usd":0,"num_turns":1,"result":"stub"}' ;;
+  noisy)
+    tokens="$CLAUDE_CODE_OAUTH_TOKEN $GH_TOKEN"
+    echo "{\"type\":\"system\",\"subtype\":\"init\",\"note\":\"stub stream line 1 $tokens\"}"
+    echo "{\"type\":\"assistant\",\"note\":\"stub stream line 2\"}"
+    echo "stub session stderr $tokens" >&2
+    if [ -n "${JSDD_EVENTS:-}" ]; then
+      echo "{\"event\":\"stub.noisy\",\"note\":\"stub event $tokens\"}" >>"$JSDD_EVENTS"
+    fi
+    if [ "${STUB_EXIT:-0}" = 0 ]; then err=false; else err=true; fi
+    echo "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":$err,\"total_cost_usd\":0,\"num_turns\":1,\"result\":\"stub\"}"
+    exit "${STUB_EXIT:-0}" ;;
+esac

@@ -1,0 +1,18 @@
+{
+  "extraKnownMarketplaces": {
+    "jodi-sdd": {
+      "source": {
+        "source": "github",
+        "repo": "JoDi-SDD/JoDi-SDD"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "jsdd@jodi-sdd": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(jsdd *)"
+    ]
+  }
+}

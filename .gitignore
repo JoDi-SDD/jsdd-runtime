@@ -1,0 +1,9 @@
+.claude/worktrees/
+.claude/settings.local.json
+.venv/
+__pycache__/
+.pytest_cache/
+infra/.terraform/
+infra/.terraform-test/
+infra/tfplan
+config/runtime.yaml

@@ -1,0 +1,10 @@
+# Cloud Build config for the receiver image (spec 009). Submitted by scripts/cloud-build.sh
+# receiver, with receiver/ as the build context; _IMAGE is the full Artifact Registry tag.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "${_IMAGE}", "."]
+images:
+  - "${_IMAGE}"
+options:
+  logging: CLOUD_LOGGING_ONLY   # the build SA writes logs to Cloud Logging, no logs bucket
+timeout: 1200s

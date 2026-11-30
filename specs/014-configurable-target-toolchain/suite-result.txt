@@ -1,0 +1,8 @@
+# The project's full test suite on this spec's code, recorded by jsdd suite. Do not edit: run jsdd suite 014 again.
+command=pytest
+result=pass
+exit=0
+commit=8aa7fecc2edd84f290c34c16ed0f60d9ec3d0984
+clean=yes
+seconds=288
+date=2026-11-30T16:17:31Z

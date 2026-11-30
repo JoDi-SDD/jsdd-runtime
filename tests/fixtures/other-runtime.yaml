@@ -1,0 +1,43 @@
+# A configuration with every value different from config/runtime.yaml (spec 013, AC-2):
+# tests run the tools against it and check that only these values reach them.
+gcp:
+  project: other-proj
+  billing_account: 111111-222222-333333
+  region: us-central1
+  state_bucket: other-proj-state
+repo:
+  name: other-owner/other-repo
+  branch: trunk
+run:
+  model: other-model-1
+  max_budget_usd: 7.5
+  max_turns: 77
+bot:
+  name: other-bot
+  email: other-bot@example.invalid
+cost:
+  currency: USD
+  budget_amount: 30
+  spend_cap_amount: 25
+# The target's optional sections (spec 014), with made-up values: nothing here can be built.
+toolchain:
+  apt_sources:
+    - name: other-src
+      gpg_url: https://example.invalid/other.gpg
+      uri: https://example.invalid/deb
+      suite: othersuite
+      components: othercomp
+  packages:
+    - other-pkg
+    - other-tool
+database:
+  image: otherdb:9
+  port: 6543
+  name: otherdb
+  user: otheruser
+  password: otherpass
+  env:
+    OTHER_DB_URL: otherdb://localhost:6543/otherdb
+    OTHER_DB_USER: otheruser
+probe:
+  build_command: make other-check
